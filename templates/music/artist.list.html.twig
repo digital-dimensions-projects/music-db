@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+
+<body>
+
+	<div id="search-block">
+		{% block search_form %}
+			<form action="{{ path('search') }}" method="get">
+				<div class="form-group">
+					<input type="text" id="search" name="search" class="form-control" placeholder="Suchen..." autofocus value="{{ app.request.query.get('search') }}">
+				</div>
+				<button type="submit" class="btn btn-primary">Suchen</button>
+			</form>
+		{% endblock %}
+	</div>
+
+	{% if app.request.query.get('search')|length > 0 and artists|length == 0 %}
+		<h3>Keine Daten gefunden</h3>
+	{% endif %}
+
+	<div id="back-to-top">
+		<a href="#">⬆</a>
+	</div>
+
+	{% if app.request.query.get('search') is empty or app.request.query.get('search')|length > 0 and artists|length > 0 %}
+
+		<table>
+			<tr id="table-head">
+				<th colspan="{{ app.user ? 3 : 1 }}">
+					{% if app.request.query.get('search') is empty %}
+						<h3>{{ count }}
+							Künstler mit
+							{{ publicationsCount }}
+							Veröffentlichungen
+						</h3>
+					{% endif %}
+
+					{% if app.request.query.get('search')|length > 0 and artists|length > 0 %}
+						<h3>{{ count }}
+							Künstler mit
+							{{ publicationsCount }}
+							Veröffentlichungen
+						</h3>
+					{% endif %}
+				</th>
+			</tr>
+		</th>
+		{% for artist in artists %}
+			<tr>
+				<td>
+					<a href="artist/{{ artist.id }}">{{ artist.name }}</a>
+				</td>
+
+				{% if app.user %}
+					<td>
+						<a href="artist/bearbeiten/{{ artist.id }}">Bearbeiten</a>
+					</td>
+					<td>
+						<button id="btn-delete" type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#delete-artist-modal-{{ artist.id }}">❌</button>
+					</td>
+				{% endif %}
+
+				<div class="modal fade" id="delete-artist-modal-{{ artist.id }}" tabindex="-1" aria-labelledby="delete-artist-modal-{{ artist.id }}" aria-hidden="true">
+					<div class="modal-dialog">
+						<div class="modal-content">
+
+							<div class="modal-header">
+								<h5 class="modal-title" id="delete-artist-modal-{{ artist.id }}">Eintrag
+									"{{ artist.name }}"																																	                    wirklich löschen?</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+							</div>
+
+							<div class="modal-body">
+								<p>Diese Aktion kann nicht rückgängig gemacht werden.</p>
+							</div>
+
+							<div class="modal-footer">
+								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+								<form action="artist/loeschen/{{ artist.id }}" method="post">
+									<button type="submit" class="btn btn-danger">Löschen</button>
+								</form>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</tr>
+		</div>
+	</tr>
+</body></tr></td></body></th></body></tr>{% endfor %}{% endif %}</body> </table></body>{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+
+	<div class="center">
+
+		{% if countPublications > 1 %}
+			{{countPublications}}
+			Alben von
+																																																															"{{ artist.name }}"
+		{% elseif countPublications == 1 %}
+			1 Album von
+																																																												            "{{ artist.name }}"
+		{% else %}
+			Keine Einträge von
+																																																														"{{ artist.name }}"
+																																																														vorhanden.
+		{% endif %}
+
+	</div>
+
+	<div id="publications">
+
+		{% for publication in publications %}
+			<div class="accordion" id="accordionPanelsStayOpenExample">
+				<div class="accordion-item">
+					<h2 class="accordion-header" id="panelsStayOpen-heading{{ loop.index }}">
+						<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse{{ loop.index }}" aria-expanded="false" aria-controls="panelsStayOpen-collapse{{ loop.index }}">
+
+							<div class="publication-year-layout">
+								<div>
+									{{ publication.title }}
+								</div>
+
+								<div>
+									{% if publication.year %}
+										{{ publication.year|date('d.m.Y') }}
+									{% endif %}
+								</div>
+							</div>
+
+						</button>
+					</h2>
+					<div id="panelsStayOpen-collapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-heading{{ loop.index }}">
+						<div class="accordion-body">
+							<ol>
+								{% for track in publication.tracks %}
+									<li>
+										{{ track.name }}
+										{% if track.genre.name %}
+											-
+											{{ track.genre.name }}
+										{% endif %}
+										{% if track.composer %}
+											-
+											{{ track.composer}}
+										{% endif %}
+										-
+										{# Titlelaufzeit in Minuten uns Sekunden umrechnen #}
+										{{ '%2d:%02d'|format(track.duration / 60000, track.duration / 1000 % 60)|raw }}
+
+
+										{% if app.user %}
+											<div class="btn-group">
+												<a href="track/bearbeiten/{{ track.id }}">Bearbeiten</a>
+
+												<button class="btn-x" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal{{ track.id }}">
+													❌
+												</button>
+											</div>
+
+										{% endif %}
+									</li>
+
+									<div class="modal fade" id="deleteModal{{ track.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ track.id }}" aria-hidden="true">
+										<div class="modal-dialog">
+											<div class="modal-content">
+												<div class="modal-header">
+													<h5 class="modal-title" id="deleteModalLabel{{ track.id }}">Möchten Sie  den Titel
+																																																																																																																																																																																																																																																																																																																																																														"{{ track.name }}"
+																																																																																																																																																																																																																																																																																																																																																														wirklich löschen?</h5>
+													<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+												</div>
+												<div class="modal-body">
+													<p>Diese Aktion kann nicht rückgängig gemacht werden.</p>
+												</div>
+												<div class="modal-footer">
+													<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+													<form action="/{{artist.id}}/track/loeschen/{{ track.id }}" method="post">
+														<button type="submit" class="btn btn-danger">Löschen</button>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								{% endfor %}
+							</ol>
+
+							{% if app.user %}
+								<hr>
+
+								<div class="edit-delete-album">
+
+
+									<div>
+										<a href="album/bearbeiten/{{ publication.id }}">Album Bearbeiten</a>
+									</div>
+									<div>
+										<button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAlbum_{{ publication.id }}">
+											Album löschen
+										</button>
+									</div>
+								{% endif %}
+
+								<div class="modal fade" id="deleteAlbum_{{ publication.id }}" tabindex="-1" aria-labelledby="deleteAlbumLabel_{{ publication.id }}" aria-hidden="true">
+									<div class="modal-dialog">
+										<div class="modal-content">
+											<div class="modal-header">
+												<h5 class="modal-title" id="deleteAlbumLabel_{{ publication.id }}">Das Album "{{ publication.title }}" löschen?</h5>
+												<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+											</div>
+											<div class="modal-body">
+												<p>Diese Aktion kann nicht rückgängig gemacht werden.</p>
+											</div>
+											<div class="modal-footer">
+												<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+												<form action="/{{artist.id}}/album/loeschen/{{ publication.id }}" method="post">
+													<button type="submit" class="btn btn-danger">Löschen</button>
+												</form>
+											</div>
+										</div>
+									</div>
+								</div>
+
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endfor %}
+	</div>
+
+{% endblock %}

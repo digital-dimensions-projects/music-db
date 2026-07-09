@@ -1,0 +1,19 @@
+{% extends 'base.html.twig'  %}
+
+{% block content %}
+
+	<body>
+
+		<div class="box-shadow">
+			{{ form_start(form) }}
+			<p>
+				{{ form_widget(form) }}
+			</p>
+			<button class="btn btn-primary" type="submit" name="button" value="versenden">Speichern</button>
+
+			{{ form_end(form) }}
+		</div>
+
+	</body>
+
+{% endblock %}
